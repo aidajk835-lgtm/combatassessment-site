@@ -239,6 +239,10 @@ h2.q-title{font-family:'Saira Condensed';font-weight:700;font-size:clamp(22px,4.
 .age-guard p b{color:var(--text);}
 #cta-cards.is-minor .rec-card:not(.plain) .rc-media{position:relative;}
 #cta-cards.is-minor .rec-card:not(.plain) .rc-media::after{content:"18+ TO PURCHASE";position:absolute;left:8px;top:8px;background:rgba(20,15,4,.92);border:1px solid var(--amber);color:var(--amber);font-family:'Saira Condensed';font-weight:800;font-size:11px;letter-spacing:1.2px;padding:4px 8px;border-radius:6px;pointer-events:none;}
+/* under-13 informational cards: no price, no purchase link */
+#cta-cards .rec-card .rc-btn.learn{background:transparent;border:1px solid var(--accent);color:var(--accent);}
+#cta-cards .rec-card:hover .rc-btn.learn{background:var(--accent);color:#fff;}
+#cta-cards .rec-card .rc-note{font-family:'Saira Condensed';font-weight:700;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--amber);margin:0 0 8px;}
 .footer-brand{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);width:100%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-family:'Saira Condensed';font-weight:600;}
 .footer-brand a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted);}
 .footer-brand a:hover{color:var(--accent);}
@@ -620,10 +624,29 @@ function buildCTA(){
   cards.innerHTML = "";
   cards.classList.toggle("is-minor", !!ageFlag.minor && !ageFlag.under13);
   if(ageFlag.under13){
-    cards.innerHTML =
+    /* INFORMATIONAL ONLY: image + name + in-game role + one line. No price,
+       no product URL, no purchase CTA. Learn More opens the airsoft guide. */
+    A.recs.filter(function(r){ return !!r[0]; }).forEach(function(r){
+      const P = PRODUCTS[r[0]];
+      const c = document.createElement("a");
+      c.className = "rec-card";
+      c.href = "https://www.redwolfairsoft.com/what-is-airsoft";
+      c.target = "_blank"; c.rel = "noopener";
+      c.innerHTML =
+        '<div class="rc-media"><img src="'+P.img+'" alt="'+P.name+'" decoding="async" onerror="imgRetry(this)"></div>'+
+        '<div class="rc-body">'+
+          '<span class="rc-name">'+noGBB(P.name,r[0])+'</span>'+
+          '<div class="rc-ingame">'+noGBB(P.ingame,r[0])+'</div>'+
+          '<p>'+noGBB(r[1],r[0])+'</p>'+
+          '<div class="rc-foot"><span class="rc-btn learn">Learn More</span></div>'+
+        '</div>';
+      cards.appendChild(c);
+    });
+    cards.insertAdjacentHTML("beforeend",
       '<div class="rec-card plain" style="cursor:default;">'+
       '<div class="rc-top"><span class="rc-name" style="color:var(--amber)">Mission Briefing: Future Operator</span></div>'+
-      '<p>You\'ve got the instincts — that\'s the hard part. But airsoft replicas have a minimum age requirement, and the pros all started the same way: <b style="color:var(--text)">grab a parent or guardian and get them involved.</b> Show them this result, take them to a local airsoft field, and let them see what your Combat Assessment looks like off-screen. Your first deployment is a family op.</p></div>';
+      '<p class="rc-note">18+ to purchase &middot; adult supervision required</p>'+
+      '<p>You\'ve got the instincts — that\'s the hard part. These are the platforms that match your role. Airsoft replicas are <b style="color:var(--text)">for adults 18+ to purchase</b> — show this to a parent or guardian and let them guide your first trip to a local field. Eye protection on, always. Your first deployment is a family op.</p></div>');
   } else {
     A.recs.forEach(r=>cards.appendChild(recCard(r)));
     if(ageFlag.minor){
