@@ -256,7 +256,7 @@ h2.q-title{font-family:'Saira Condensed';font-weight:700;font-size:clamp(22px,4.
 .airsoft-intro .ai-img:hover{opacity:.92;}
 .airsoft-intro a.ai-link{display:inline-block;margin-top:14px;color:var(--accent);font-family:'Saira Condensed';font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:13px;text-decoration:none;border-bottom:1px solid var(--accent);padding-bottom:2px;}
 .airsoft-intro a.ai-link:hover{color:#fff;border-color:#fff;}
-/* Kill switch: never render RedWolf's Klaviyo onsite forms (popups/flyouts) on this domain */
+/* Kill switch: suppress the retailer's Klaviyo onsite forms (popups/flyouts) on this domain */
 div[class*="klaviyo-form"],div[id^="klaviyo-form"],div[class^="klaviyo-form"],.kl-forms-container{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important;height:0!important;min-height:0!important;overflow:hidden!important;}
   /* sent-confirmation modal */
   .ca-modal{position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(4,5,7,.8);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);}
@@ -382,8 +382,8 @@ div[class*="klaviyo-form"],div[id^="klaviyo-form"],div[class^="klaviyo-form"],.k
       <p class="lead" id="cta-lead" style="margin-bottom:26px;">Every operator starts with their primary. Based on your assessment, <b>{ctaLine}</b> — the physical counterpart to your role. Practice with the replica first. Master it. Then watch what happens to your missions.</p>
       <div id="cta-cards"></div>
             <div class="airsoft-intro">
-        <a href="https://www.redwolfairsoft.com/what-is-airsoft" target="_blank" rel="noopener"><img class="ai-img" src="assets/img/what-is-airsoft.webp" alt="What is Airsoft?" loading="lazy" decoding="async"></a>
-        <a class="ai-link" href="https://www.redwolfairsoft.com/what-is-airsoft" target="_blank" rel="noopener">Read the full guide &rarr;</a>
+        <a data-guide="1" target="_blank" rel="noopener"><img class="ai-img" src="assets/img/what-is-airsoft.webp" alt="What is Airsoft?" loading="lazy" decoding="async"></a>
+        <a class="ai-link" data-guide="1" target="_blank" rel="noopener">Read the full guide &rarr;</a>
       </div>
 
       <div class="safety-note"><b>Safety briefing:</b> Airsoft replicas are not toys. Always wear proper eye protection, follow your local airsoft field rules and check your region's age and ownership laws before purchasing. Players under 18 — bring a parent or guardian into this. They'll want in anyway.</div>
@@ -606,6 +606,10 @@ function recCard(r){
 }
 
 function buildCTA(){
+  /* Guide link stays dormant until the sales screen is actually shown. */
+  document.querySelectorAll('#s-cta a[data-guide]').forEach(function(a){
+    a.href = 'https://www.redwolfairsoft.com/what-is-airsoft';
+  });
   const A = CONFIG.archetypes[getWinner()];
   document.getElementById("cta-role").textContent = A.name;
   document.getElementById("cta-lead").innerHTML = CONFIG.cta_lead.replace("{ctaLine}", "<b>"+A.ctaLine+"</b>");
