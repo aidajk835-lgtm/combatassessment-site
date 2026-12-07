@@ -234,8 +234,17 @@ h2.q-title{font-family:'Saira Condensed';font-weight:700;font-size:clamp(22px,4.
 #cta-cards .rec-card.plain .rc-top{padding:15px 18px 0;}
 #cta-cards .rec-card.plain p{padding:8px 18px 16px;flex:none;}
 @media(max-width:720px){#cta-cards .rec-card.plain{grid-column:auto;}}
+@media(max-width:720px){.age-guard{grid-column:auto;}}
 .safety-note{margin-top:26px;border:1px solid var(--line);padding:14px 18px;color:var(--muted);font-size:12.5px;line-height:1.65;letter-spacing:.3px;background:var(--panel);backdrop-filter:blur(4px);border-radius:14px;}
 .safety-note b{color:var(--amber);}
+/* 13-17 path: explicit age-of-purchase guard + per-card stamp */
+.age-guard{grid-column:1/-1;width:100%;margin:0 0 18px;border:1px solid rgba(240,160,32,.55);border-radius:16px;background:linear-gradient(180deg,rgba(60,42,10,.62),rgba(20,16,8,.62));padding:15px 18px;text-align:left;backdrop-filter:blur(4px);}
+.age-guard .ag-head{display:flex;align-items:center;gap:10px;font-family:'Saira Condensed';font-weight:800;font-size:16px;letter-spacing:1.4px;text-transform:uppercase;color:var(--amber);}
+.age-guard .ag-badge{display:inline-block;background:var(--amber);color:#161005;border-radius:6px;padding:3px 9px;font-size:14px;font-weight:900;letter-spacing:1px;}
+.age-guard p{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 0;}
+.age-guard p b{color:var(--text);}
+#cta-cards.is-minor .rec-card:not(.plain) .rc-media{position:relative;}
+#cta-cards.is-minor .rec-card:not(.plain) .rc-media::after{content:"18+ TO PURCHASE";position:absolute;left:8px;top:8px;background:rgba(20,15,4,.92);border:1px solid var(--amber);color:var(--amber);font-family:'Saira Condensed';font-weight:800;font-size:11px;letter-spacing:1.2px;padding:4px 8px;border-radius:6px;pointer-events:none;}
 .footer-brand{margin-top:56px;padding-top:18px;border-top:1px solid var(--line);width:100%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;color:var(--muted);font-size:12px;letter-spacing:1.5px;text-transform:uppercase;font-family:'Saira Condensed';font-weight:600;}
 .footer-brand a{color:var(--muted);text-decoration:none;border-bottom:1px dotted var(--muted);}
 .footer-brand a:hover{color:var(--accent);}
@@ -386,7 +395,7 @@ div[class*="klaviyo-form"],div[id^="klaviyo-form"],div[class^="klaviyo-form"],.k
         <a class="ai-link" data-guide="1" target="_blank" rel="noopener">Read the full guide &rarr;</a>
       </div>
 
-      <div class="safety-note"><b>Safety briefing:</b> Airsoft replicas are not toys. Always wear proper eye protection, follow your local airsoft field rules and check your region's age and ownership laws before purchasing. Players under 18 — bring a parent or guardian into this. They'll want in anyway.</div>
+      <div class="safety-note"><b>Safety briefing:</b> Airsoft replicas are not toys. <b>Adults 18+ to purchase.</b> Always wear proper eye protection, follow your local airsoft field rules and check your region's age and ownership laws before purchasing. Players under 18 must be supervised by a parent or guardian.</div>
       <div class="email-box" id="email-box">
         <div class="eb-head">📬 Your Combat Assessment — by email</div>
         <p class="eb-sub">Get your full role breakdown, your recommended platform list, and first-access deals. One email. Unsubscribe anytime.</p>
@@ -615,6 +624,7 @@ function buildCTA(){
   document.getElementById("cta-lead").innerHTML = CONFIG.cta_lead.replace("{ctaLine}", "<b>"+A.ctaLine+"</b>");
   const cards = document.getElementById("cta-cards");
   cards.innerHTML = "";
+  cards.classList.toggle("is-minor", !!ageFlag.minor && !ageFlag.under13);
   if(ageFlag.under13){
     cards.innerHTML =
       '<div class="rec-card plain" style="cursor:default;">'+
@@ -623,9 +633,14 @@ function buildCTA(){
   } else {
     A.recs.forEach(r=>cards.appendChild(recCard(r)));
     if(ageFlag.minor){
+      const guard = document.createElement("div");
+      guard.className = "age-guard";
+      guard.innerHTML = '<div class="ag-head"><span class="ag-badge">18+</span><span>Adults 18+ to purchase</span></div>'+
+        '<p>These replicas are <b>for adults 18+ to purchase</b>. If you are 13–17, a <b>parent or guardian must make the purchase and supervise</b> — eye protection on, every session. Show them this page before any order is placed.</p>';
+      cards.insertBefore(guard, cards.firstChild);
       const n = document.createElement("div");
       n.className = "rec-card plain"; n.style.cursor = "default";
-      n.innerHTML = '<div class="rc-top"><span class="rc-name" style="color:var(--amber);font-size:16px;">Under 18? Read This First</span></div><p>You\'re cleared to dream, but purchasing requires an adult. <b style="color:var(--text)">Bring a parent or guardian in on this</b> — they handle the order, you handle the training arc. That\'s the deal.</p>';
+      n.innerHTML = '<div class="rc-top"><span class="rc-name" style="color:var(--amber);font-size:16px;">Under 18? Read This First</span></div><p>These products are <b style="color:var(--text)">for adults 18+ to purchase</b>. <b style="color:var(--text)">Bring a parent or guardian in on this</b> — they handle the order and supervise play, you handle the training arc. Eye protection on, always.</p>';
       cards.appendChild(n);
     }
   }
